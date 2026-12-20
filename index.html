@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tạo thiệp Giáng sinh 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@700&display=swap&subset=vietnamese" rel="stylesheet" />
+<style>
+  :root { --bg: #0c1511; --card: #142019; --line: #2a3a31; --ink: #eef3ef; --mute: #9fb2a6; --gold: #ffd36b; --red: #ff5a6e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, #18402b, var(--bg)); color: var(--ink);
+    font: 15px/1.5 "Be Vietnam Pro", system-ui, sans-serif; min-height: 100vh; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 120px; }
+  h1 { font-family: "Playfair Display", Georgia, serif; color: var(--gold); font-size: clamp(26px, 6vw, 38px); margin: 0 0 4px; }
+  .sub { color: var(--mute); margin: 0 0 22px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  section h2 { font-size: 15px; margin: 0 0 12px; color: var(--gold); font-weight: 600; letter-spacing: 0.02em; }
+  label { display: block; font-weight: 500; margin: 12px 0 5px; }
+  label:first-of-type { margin-top: 0; }
+  .hint { color: var(--mute); font-size: 13px; font-weight: 400; }
+  input[type=text], textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: #0d1712; color: var(--ink); font: inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid rgba(255, 211, 107, 0.5); border-color: transparent; }
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .theme { position: relative; border: 2px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; text-align: center; }
+  .theme input { position: absolute; opacity: 0; }
+  .theme:has(input:checked) { border-color: var(--gold); }
+  .swatch { height: 38px; border-radius: 8px; margin-bottom: 6px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line);
+    background: #1b2a22; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+  .btn:hover { border-color: var(--gold); }
+  .btn.primary { background: var(--gold); color: #2a1f05; border-color: var(--gold); }
+  .btn.small { padding: 6px 10px; font-size: 13px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .ph { background: #0d1712; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .ph img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .ph .bar { display: flex; justify-content: space-between; padding: 4px; gap: 4px; }
+  .ph .bar button { flex: 1; background: #1b2a22; border: 0; color: var(--ink); border-radius: 6px; padding: 4px 0; cursor: pointer; }
+  .ph .bar button.del { color: var(--red); }
+  .ph input { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 7px 8px; font-size: 13px; background: transparent; }
+  .empty { color: var(--mute); font-size: 14px; margin-top: 10px; }
+  .music { margin-top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  audio { max-width: 100%; height: 36px; }
+  .warn { color: #ffb4a8; font-size: 13px; }
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(10, 18, 14, 0.92); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+  .actions .row { max-width: 760px; margin: 0 auto; justify-content: space-between; }
+  .size { color: var(--mute); font-size: 13px; }
+  #preview { position: fixed; inset: 0; z-index: 50; background: #000; display: none; }
+  #preview.open { display: block; }
+  #preview iframe { width: 100%; height: 100%; border: 0; }
+  #preview .close { position: absolute; top: 12px; left: 12px; z-index: 2; }
+  .steps { margin: 0; padding-left: 20px; color: var(--mute); }
+  .steps b { color: var(--ink); }
+  code { background: #0d1712; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #24382c; border: 1px solid var(--gold);
+    padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity 0.4s; pointer-events: none; z-index: 60; }
+  #toast.show { opacity: 1; }
+  .hidden-input { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎄 Tạo thiệp Giáng sinh 3D</h1>
+  <p class="sub">Điền thông tin, chọn ảnh và nhạc, bấm <b>Xem thử</b>, rồi <b>Tải thiệp</b> về. Mỗi thiệp là một file duy nhất.</p>
+
+  <section>
+    <h2>1. Lời nhắn</h2>
+    <label for="f-to">Gửi đến <span class="hint">(hiện là “Gửi …” dưới tiêu đề)</span></label>
+    <input id="f-to" type="text" maxlength="60" placeholder="Ví dụ: Thỏ Trắng" />
+    <label for="f-title">Tiêu đề</label>
+    <input id="f-title" type="text" maxlength="40" value="Merry Christmas" />
+    <label for="f-wish">Lời chúc <span class="hint">(chạy từng chữ ở cuối thiệp)</span></label>
+    <textarea id="f-wish" maxlength="400">Chúc bạn một mùa Giáng sinh thật ấm áp, bình yên và ngập tràn yêu thương!</textarea>
+    <label for="f-sign">Ký tên</label>
+    <input id="f-sign" type="text" maxlength="60" placeholder="Ví dụ: Bảo" />
+  </section>
+
+  <section>
+    <h2>2. Màu chủ đạo</h2>
+    <div class="themes">
+      <label class="theme"><input type="radio" name="theme" value="classic" checked />
+        <div class="swatch" style="background:linear-gradient(135deg,#0e5c34,#2fae67 60%,#ffd36b)"></div>Cổ điển</label>
+      <label class="theme"><input type="radio" name="theme" value="rose" />
+        <div class="swatch" style="background:linear-gradient(135deg,#a8326a,#f08bb4 60%,#ffe2a8)"></div>Hồng ngọt</label>
+      <label class="theme"><input type="radio" name="theme" value="ice" />
+        <div class="swatch" style="background:linear-gradient(135deg,#1b4f8a,#64b6ec 60%,#e9f6ff)"></div>Xanh băng</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Ảnh <span class="hint" id="photo-count"></span></h2>
+    <div class="row">
+      <button class="btn" type="button" id="add-photos">＋ Thêm ảnh</button>
+      <span class="hint">Tối đa 15 ảnh. Ảnh được thu nhỏ tự động. Dùng ← → để đổi thứ tự, gõ chú thích dưới ảnh nếu muốn.</span>
+    </div>
+    <input class="hidden-input" type="file" id="photo-input" accept="image/*" multiple />
+    <div class="photos" id="photos"></div>
+    <p class="empty" id="photos-empty">Chưa có ảnh nào. Thiệp vẫn chạy được, chỉ bỏ qua phần trình chiếu ảnh.</p>
+  </section>
+
+  <section>
+    <h2>4. Nhạc nền</h2>
+    <div class="row">
+      <button class="btn" type="button" id="add-music">♫ Chọn file nhạc</button>
+      <span class="hint">Nên dùng file .mp3 dưới 6 MB. Chỉ dùng nhạc bạn có quyền sử dụng.</span>
+    </div>
+    <input class="hidden-input" type="file" id="music-input" accept="audio/*" />
+    <div class="music" id="music-box"></div>
+  </section>
+
+  <section>
+    <h2>5. Tên file</h2>
+    <input id="f-file" type="text" maxlength="80" />
+    <p class="hint" style="margin:6px 0 0">Link gửi khách sẽ là <code>https://&lt;tên-github&gt;.github.io/&lt;tên-repo&gt;/<span id="file-show"></span></code></p>
+  </section>
+
+  <section>
+    <h2>Sửa thiệp đã làm</h2>
+    <div class="row">
+      <button class="btn" type="button" id="open-old">📂 Mở file thiệp cũ</button>
+      <span class="hint">Chọn file .html đã tải trước đó để sửa tiếp.</span>
+    </div>
+    <input class="hidden-input" type="file" id="old-input" accept=".html,text/html" />
+  </section>
+
+  <section>
+    <h2>Sau khi tải thiệp</h2>
+    <ol class="steps">
+      <li>Vào repo thiệp của bạn trên GitHub → <b>Add file → Upload files</b> → kéo file vừa tải vào → <b>Commit changes</b>.</li>
+      <li>Đợi 1–2 phút rồi gửi link ở mục 5 cho người nhận.</li>
+      <li>Muốn sửa: bấm <b>Mở file thiệp cũ</b>, sửa, tải lại và upload đè lên file cũ (giữ nguyên tên file để link không đổi).</li>
+    </ol>
+  </section>
+</main>
+
+<div class="actions">
+  <div class="row">
+    <span class="size" id="size"></span>
+    <div class="row">
+      <button class="btn" type="button" id="btn-preview">▶ Xem thử</button>
+      <button class="btn primary" type="button" id="btn-download">⬇ Tải thiệp</button>
+    </div>
+  </div>
+</div>
+
+<div id="preview">
+  <button class="btn close" type="button" id="close-preview">✕ Đóng xem thử</button>
+  <iframe id="preview-frame" allow="autoplay; fullscreen" title="Xem thử thiệp"></iframe>
+</div>
+<div id="toast"></div>
+
+<script src="card-template.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const MAX_PHOTOS = 15, MAX_EDGE = 1280, JPEG_Q = 0.85;
+  const state = { photos: [], music: null, musicName: "", fileTouched: false };
+
+  if (!window.CARD_TEMPLATE) {
+    alert("Thiếu file card-template.js. Hãy để file này cùng thư mục với index.html.");
+  }
+
+  /* ---------- tiện ích ---------- */
+  const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fmtMB = (bytes) => (bytes / 1048576).toFixed(1).replace(".", ",") + " MB";
+  const readDataURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+  function slugify(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  }
+  const randId = () => Math.random().toString(36).slice(2, 6);
+  let fileSuffix = randId();
+  function suggestFile() {
+    if (state.fileTouched) return;
+    $("f-file").value = (slugify($("f-to").value) || "thiep") + "-" + fileSuffix + ".html";
+    showFile();
+  }
+  function showFile() {
+    let v = $("f-file").value.trim();
+    $("file-show").textContent = v || "…";
+  }
+  function cleanFileName() {
+    let v = $("f-file").value.trim().toLowerCase();
+    v = slugify(v.replace(/\.html?$/, "")) || "thiep-" + fileSuffix;
+    return v + ".html";
+  }
+
+  /* ---------- ảnh ---------- */
+  async function shrink(file) {
+    let src;
+    try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch {
+      src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+    }
+    const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+    const k = Math.min(1, MAX_EDGE / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", JPEG_Q);
+  }
+  async function addPhotos(files) {
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    const room = MAX_PHOTOS - state.photos.length;
+    if (list.length > room) toast(`Chỉ thêm được ${room} ảnh nữa (tối đa ${MAX_PHOTOS}).`);
+    for (const f of list.slice(0, Math.max(0, room))) {
+      try { state.photos.push({ src: await shrink(f), caption: "" }); }
+      catch { toast(`Không đọc được ảnh ${f.name}`); }
+      renderPhotos();
+    }
+  }
+  function renderPhotos() {
+    const box = $("photos"); box.innerHTML = "";
+    state.photos.forEach((p, i) => {
+      const el = document.createElement("div"); el.className = "ph";
+      el.innerHTML = `<img alt="" /><div class="bar"><button type="button" data-a="l" title="Lên trước">←</button><button type="button" data-a="r" title="Ra sau">→</button><button type="button" class="del" data-a="x" title="Xoá">✕</button></div><input type="text" maxlength="40" placeholder="Chú thích (tuỳ chọn)" />`;
+      el.querySelector("img").src = p.src;
+      const cap = el.querySelector("input"); cap.value = p.caption || "";
+      cap.oninput = () => (p.caption = cap.value);
+      el.querySelector(".bar").onclick = (e) => {
+        const a = e.target.dataset.a; if (!a) return;
+        if (a === "x") state.photos.splice(i, 1);
+        if (a === "l" && i > 0) [state.photos[i - 1], state.photos[i]] = [state.photos[i], state.photos[i - 1]];
+        if (a === "r" && i < state.photos.length - 1) [state.photos[i + 1], state.photos[i]] = [state.photos[i], state.photos[i + 1]];
+        renderPhotos();
+      };
+      box.appendChild(el);
+    });
+    $("photos-empty").style.display = state.photos.length ? "none" : "";
+    $("photo-count").textContent = state.photos.length ? `(${state.photos.length}/${MAX_PHOTOS})` : "";
+    updateSize();
+  }
+
+  /* ---------- nhạc ---------- */
+  async function setMusic(file) {
+    if (!file) return;
+    if (!file.type.startsWith("audio/")) { toast("File này không phải file nhạc."); return; }
+    state.music = await readDataURL(file); state.musicName = file.name;
+    renderMusic();
+  }
+  function renderMusic() {
+    const box = $("music-box"); box.innerHTML = "";
+    if (!state.music) { box.innerHTML = `<span class="hint">Chưa chọn nhạc (thiệp sẽ không có tiếng).</span>`; updateSize(); return; }
+    const bytes = Math.round((state.music.length - state.music.indexOf(",") - 1) * 0.75);
+    const name = document.createElement("span"); name.textContent = `${state.musicName || "Nhạc"} · ${fmtMB(bytes)}`;
+    const au = document.createElement("audio"); au.controls = true; au.src = state.music;
+    const del = document.createElement("button"); del.className = "btn small"; del.type = "button"; del.textContent = "Bỏ nhạc";
+    del.onclick = () => { state.music = null; state.musicName = ""; renderMusic(); };
+    box.append(name, au, del);
+    if (bytes > 8 * 1048576) { const w = document.createElement("div"); w.className = "warn"; w.textContent = "File nhạc khá nặng, thiệp sẽ tải lâu trên 4G. Nên cắt ngắn hoặc dùng file nhẹ hơn."; box.append(w); }
+    updateSize();
+  }
+
+  /* ---------- tạo file thiệp ---------- */
+  function collect() {
+    return {
+      title: $("f-title").value.trim() || "Merry Christmas",
+      to: $("f-to").value.trim(),
+      wish: $("f-wish").value.trim(),
+      sign: $("f-sign").value.trim(),
+      theme: document.querySelector("input[name=theme]:checked").value,
+      photos: state.photos.map((p) => ({ src: p.src, caption: (p.caption || "").trim() })),
+      music: state.music,
+      demo: false,
+    };
+  }
+  function buildHTML() {
+    const d = collect();
+    const title = d.to ? `🎄 Gửi ${d.to}` : `🎄 ${d.title}`;
+    const desc = "Chạm để mở quà 🎁";
+    return window.CARD_TEMPLATE
+      .replace("/*__CARD_DATA__*/", () => JSON.stringify(d).replace(/</g, "\\u003c"))
+      .replaceAll("__CARD_TITLE__", () => esc(title))
+      .replaceAll("__CARD_DESC__", () => esc(desc));
+  }
+  let sizeTimer;
+  function updateSize() {
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(() => {
+      const n = state.photos.reduce((s, p) => s + p.src.length, 0) + (state.music ? state.music.length : 0);
+      $("size").textContent = `Dung lượng thiệp ≈ ${fmtMB(n + 40000)}`;
+    }, 100);
+  }
+
+  let previewURL = null;
+  function openPreview() {
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = URL.createObjectURL(new Blob([buildHTML()], { type: "text/html" }));
+    $("preview-frame").src = previewURL; $("preview").classList.add("open");
+  }
+  function closePreview() { $("preview").classList.remove("open"); $("preview-frame").src = "about:blank"; }
+  function download() {
+    const name = cleanFileName(); $("f-file").value = name; showFile();
+    const url = URL.createObjectURL(new Blob([buildHTML()], { type: "text/html" }));
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(`Đã tải ${name}`);
+  }
+
+  /* ---------- mở thiệp cũ ---------- */
+  async function openOld(file) {
+    const text = await file.text();
+    const m = text.match(/<script type="application\/json" id="card-data">([\s\S]*?)<\/script>/);
+    let d;
+    try { d = JSON.parse(m[1]); } catch { toast("File này không phải thiệp tạo từ trang này."); return; }
+    $("f-to").value = d.to || ""; $("f-title").value = d.title || "Merry Christmas";
+    $("f-wish").value = d.wish || ""; $("f-sign").value = d.sign || "";
+    const r = document.querySelector(`input[name=theme][value="${d.theme}"]`); if (r) r.checked = true;
+    state.photos = (d.photos || []).map((p) => ({ src: p.src, caption: p.caption || "" }));
+    state.music = d.music || null; state.musicName = d.music ? "Nhạc trong thiệp cũ" : "";
+    $("f-file").value = file.name; state.fileTouched = true; showFile();
+    renderPhotos(); renderMusic();
+    toast("Đã mở thiệp cũ. Sửa xong bấm Tải thiệp, giữ nguyên tên file.");
+  }
+
+  /* ---------- gắn sự kiện ---------- */
+  $("add-photos").onclick = () => $("photo-input").click();
+  $("photo-input").onchange = (e) => { addPhotos(e.target.files); e.target.value = ""; };
+  $("add-music").onclick = () => $("music-input").click();
+  $("music-input").onchange = (e) => { setMusic(e.target.files[0]); e.target.value = ""; };
+  $("open-old").onclick = () => $("old-input").click();
+  $("old-input").onchange = (e) => { if (e.target.files[0]) openOld(e.target.files[0]); e.target.value = ""; };
+  $("f-to").oninput = suggestFile;
+  $("f-file").oninput = () => { state.fileTouched = true; showFile(); };
+  $("btn-preview").onclick = openPreview;
+  $("close-preview").onclick = closePreview;
+  $("btn-download").onclick = download;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePreview(); });
+
+  suggestFile(); renderPhotos(); renderMusic();
+})();
+</script>
+</body>
+</html>

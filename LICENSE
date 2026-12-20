@@ -1,0 +1,13 @@
+Bản quyền © 2026 [Tên của bạn]. Bảo lưu mọi quyền.
+
+Mã nguồn trong thư mục này (index.html, src/card.html, tools/build.mjs và các file
+sinh ra từ đó) thuộc quyền sở hữu của tác giả. Không được sao chép, phân phối hoặc
+sử dụng cho mục đích thương mại khi chưa có sự đồng ý của tác giả.
+
+Các file thiệp (.html) được tạo ra cho khách hàng có thể được khách hàng lưu giữ và
+chia sẻ cho mục đích cá nhân.
+
+---
+Thư viện bên thứ ba (tải từ CDN, không nằm trong thư mục này):
+- three.js — giấy phép MIT, © 2010-2024 three.js authors — https://github.com/mrdoob/three.js
+- Phông chữ Dancing Script, Playfair Display, Be Vietnam Pro — SIL Open Font License, qua Google Fonts
